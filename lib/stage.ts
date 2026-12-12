@@ -2,7 +2,7 @@ import commonjs from '@rollup/plugin-commonjs'
 import json from '@rollup/plugin-json'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import virtual from '@rollup/plugin-virtual'
-import { rollup, RollupCache, SourceMap } from '@rollup/wasm-node'
+import { rollup, RollupCache, SourceMap, type Plugin } from '@rollup/wasm-node'
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -268,8 +268,8 @@ async function rollupAndMinify(
                     exportConditions: ['node'],
                     rootDir: stagePath,
                 }),
-                commonjs,
-                json,
+                (commonjs as unknown as () => Plugin)(),
+                (json as unknown as () => Plugin)(),
             ],
             onwarn: warning => {
                 if (warning.code === 'THIS_IS_UNDEFINED') {
