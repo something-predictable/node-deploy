@@ -14,6 +14,17 @@
     "greeting": {
       "publish": ["status"]
     },
+    "docs": {
+      "implementations": {
+        "@riddance/docs": {
+          "implementation": "@riddance/dynamodb-docs",
+          "version": "0.0.5"
+        }
+      },
+      "env": {
+        "TABLE_PREFIX": "$ENV.$SERVICE."
+      }
+    },
     "subber": {}
   }
 }

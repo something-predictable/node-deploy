@@ -1,5 +1,6 @@
 import { fetchJson, fetchOK, thrownHasStatus } from '@riddance/fetch'
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
@@ -28,6 +29,34 @@ describe('deploy', () => {
         const log = new Log()
         await deployTestCase(log, 'tick-tock')
         assert.deepStrictEqual(log.issues, [])
+    }).timeout(30_000)
+
+    it('should deploy with custom implementation', async () => {
+        const log = new Log()
+        const host = await deployTestCase(log, 'docs')
+        assert.deepStrictEqual(log.issues, [])
+
+        const messageId = randomUUID()
+        const { count } = await fetchJson<{ count: number }>(
+            `${host}${messageId}`,
+            { method: 'PUT', headers },
+            'Error putting message',
+        )
+
+        const responses = await Promise.all([
+            fetchJson<{ count: number }>(
+                `${host}${messageId}`,
+                { method: 'PUT', headers },
+                'Error putting message',
+            ),
+            fetchJson<{ count: number }>(
+                `${host}${messageId}`,
+                { method: 'PUT', headers },
+                'Error putting message',
+            ),
+        ])
+
+        assert.deepStrictEqual(responses, [{ count }, { count }])
     }).timeout(30_000)
 
     it('should deploy big twice', async () => {

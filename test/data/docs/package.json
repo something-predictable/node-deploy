@@ -1,0 +1,12 @@
+{
+  "name": "docs",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@riddance/service": "0.3.2",
+    "@riddance/docs": "0.0.4"
+  }
+}
