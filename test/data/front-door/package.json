@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@riddance/service": "0.3.0",
-    "@riddance/fetch": "0.1.4"
+    "@riddance/service": "0.3.2",
+    "@riddance/fetch": "0.1.5"
   }
 }
