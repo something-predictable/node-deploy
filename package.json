@@ -1,6 +1,6 @@
 {
   "name": "@riddance/deploy",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "keywords": [
     "riddance",
@@ -25,16 +25,16 @@
     "deploy": "bin/index.js"
   },
   "dependencies": {
-    "@riddance/host": "0.3.1",
+    "@riddance/host": "0.3.2",
     "@riddance/fetch": "0.1.5",
-    "@rollup/plugin-commonjs": "29.0.3",
-    "@rollup/plugin-json": "6.1.0",
-    "@rollup/plugin-node-resolve": "16.0.3",
-    "@rollup/plugin-virtual": "3.0.2",
-    "@rollup/wasm-node": "4.62.4",
-    "@smithy/signature-v4": "5.6.12",
-    "jszip": "3.10.1",
-    "terser": "5.49.2"
+    "@rollup/plugin-commonjs": "29.1.1",
+    "@rollup/plugin-json": "6.2.0",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@rollup/plugin-virtual": "3.1.0",
+    "@rollup/wasm-node": "4.70.2",
+    "@smithy/signature-v4": "5.7.6",
+    "jszip": "3.10.2",
+    "terser": "5.51.4"
   },
   "scripts": {
     "prepack": "riddance-build",
@@ -43,7 +43,7 @@
     "postpublish": "riddance-sync"
   },
   "devDependencies": {
-    "@riddance/env": "0.10.2"
+    "@riddance/env": "0.10.3"
   },
   "allowScripts": {
     "@riddance/env": true

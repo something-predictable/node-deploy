@@ -78,7 +78,7 @@ export function awsRequest(
     path: string,
     body?: unknown,
     target?: string,
-    contentType?: string,
+    contentType = 'application/json',
 ) {
     return awsStringRequest(
         context,
@@ -86,7 +86,7 @@ export function awsRequest(
         service,
         path,
         body ? JSON.stringify(body) : '',
-        contentType ?? 'application/json',
+        contentType,
         target,
     )
 }

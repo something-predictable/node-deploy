@@ -2,15 +2,14 @@ import commonjs from '@rollup/plugin-commonjs'
 import json from '@rollup/plugin-json'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import virtual from '@rollup/plugin-virtual'
-import { rollup, RollupCache, SourceMap, type Plugin } from '@rollup/wasm-node'
+import { rollup, RollupCache, SourceMap } from '@rollup/wasm-node'
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import zlib from 'node:zlib'
-// eslint-disable-next-line camelcase
-import { minify_sync } from 'terser'
+import { minify } from 'terser'
 import { install } from './npm.js'
 
 type Implementation = {
@@ -262,15 +261,15 @@ async function rollupAndMinify(
                 moduleSideEffects: true,
             },
             plugins: [
-                (virtual as unknown as (options: unknown) => Plugin)({
-                    entry: aws.entry(functionType, service, fn, revision, config),
+                virtual({
+                    entry: host.entry(functionType, service, fn, revision, config),
                 }),
                 nodeResolve({
                     exportConditions: ['node'],
                     rootDir: stagePath,
                 }),
-                (commonjs as unknown as () => Plugin)(),
-                (json as unknown as () => Plugin)(),
+                commonjs,
+                json,
             ],
             onwarn: warning => {
                 if (warning.code === 'THIS_IS_UNDEFINED') {
@@ -344,7 +343,7 @@ async function pack(
     map: SourceMap & { version: 3 },
 ) {
     log.trace(`minifying ${fn}`)
-    const min = minify_sync(
+    const min = await minify(
         { [`${fn}.js`]: source },
         {
             compress: {
@@ -376,6 +375,7 @@ async function pack(
         writeFile(join(stagePath, fn + '.min.js'), code),
         writeFile(
             join(stagePath, fn + '.min.js.map.gz'),
+            // eslint-disable-next-line unicorn/no-await-in-promise-methods
             await gzip(min.map as unknown as ArrayBuffer),
         ),
     ])
