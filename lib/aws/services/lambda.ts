@@ -6,6 +6,32 @@ import { isDeepStrictEqual } from 'node:util'
 import { compare } from '../diff.js'
 import { type Context, awsRequest, retry, retryConflict } from '../lite.js'
 
+export const host = {
+    entry: (
+        type: string,
+        service: string,
+        fn: string,
+        revision: string | undefined,
+        config: unknown,
+    ) => `
+import { awsHandler } from '@riddance/aws-host/${type}'
+import * as host from '@riddance/aws-host/${type}'
+if('setMeta' in host) {
+    host.setMeta(${[
+        `'${service.replaceAll("'", "\\'")}'`,
+        `'${fn}'`,
+        revision ? `'${revision}'` : undefined,
+        JSON.stringify(config),
+    ].join(',')})
+}
+
+import('./${fn}.js')
+
+export const handler = awsHandler
+`,
+    patch: (code: string) => `/*global fetch AbortController*/${code}`,
+}
+
 export async function syncLambda(
     context: Context,
     prefix: string,

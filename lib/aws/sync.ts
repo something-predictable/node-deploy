@@ -8,6 +8,8 @@ import { assignPolicy, getRole, syncRole } from './services/roles.js'
 import { syncTopics } from './services/sns.js'
 import { syncTriggers } from './services/triggers.js'
 
+export { host } from './services/lambda.js'
+
 export async function getCurrentState(context: Context, prefix: string, service: string) {
     const [role, functions, apis] = await Promise.all([
         getRole(context, prefix, service),

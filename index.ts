@@ -1,6 +1,6 @@
 import { reflect } from '@riddance/host/reflect'
 import { Resolver } from './lib/aws/resolve.js'
-import { getCurrentState, sync } from './lib/aws/sync.js'
+import { getCurrentState, host, sync } from './lib/aws/sync.js'
 import { getGlue } from './lib/glue.js'
 import { stage } from './lib/stage.js'
 
@@ -29,6 +29,7 @@ export async function deploy(
             path,
             reflection.revision,
             implementations,
+            host,
             service,
             Object.fromEntries([
                 ...reflection.http.map(fn => [fn.name, 'http'] as const),

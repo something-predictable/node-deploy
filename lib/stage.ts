@@ -18,32 +18,6 @@ type Implementation = {
     version: string
 }
 
-const aws = {
-    entry: (
-        type: string,
-        service: string,
-        fn: string,
-        revision: string | undefined,
-        config: unknown,
-    ) => `
-import { awsHandler } from '@riddance/aws-host/${type}'
-import * as host from '@riddance/aws-host/${type}'
-if('setMeta' in host) {
-    host.setMeta(${[
-        `'${service.replaceAll("'", "\\'")}'`,
-        `'${fn}'`,
-        revision ? `'${revision}'` : undefined,
-        JSON.stringify(config),
-    ].join(',')})
-}
-
-import('./${fn}.js')
-
-export const handler = awsHandler
-`,
-    patch: (code: string) => `/*global fetch AbortController*/${code}`,
-}
-
 export async function stage(
     log: {
         trace: (message: string) => void
@@ -54,6 +28,7 @@ export async function stage(
     path: string,
     revision: string | undefined,
     implementations: { [fromPackage: string]: Implementation },
+    host: Host,
     service: string,
     types: { [name: string]: 'http' | 'timer' | 'event' },
 ) {
@@ -106,7 +81,7 @@ export async function stage(
         const code = [
             ...(await rollupAndMinify(
                 log,
-                aws,
+                host,
                 path,
                 stagePath,
                 service,
@@ -127,7 +102,7 @@ export async function stage(
     }
     const code = await rollupAndMinify(
         log,
-        aws,
+        host,
         path,
         stagePath,
         service,
@@ -157,7 +132,7 @@ async function copyAndPatchProject(
     const packageFile = join(target, 'package.json')
     const packageJson = JSON.parse(await readFile(packageFile, 'utf-8')) as {
         name: string
-        config?: unknown
+        config?: object | undefined
         dependencies: { [packageName: string]: string }
         devDependencies?: unknown
     }
@@ -265,7 +240,7 @@ async function rollupAndMinify(
     stagePath: string,
     service: string,
     revision: string | undefined,
-    config: unknown,
+    config: object | undefined,
     functions: string[],
     types: { [name: string]: 'http' | 'timer' | 'event' },
 ) {
